@@ -7,6 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
+#[ORM\Table(name: 'products')] // Évite les conflits et garde une convention
 class Product
 {
     #[ORM\Id]
@@ -30,12 +31,14 @@ class Product
     #[ORM\Column(type: 'float')]
     #[Assert\NotBlank(message: "Le prix est obligatoire")]
     #[Assert\Positive(message: "Le prix doit être supérieur à 0")]
-    private ?float $price = null;
+    private ?float $price = 0.0;
 
     #[ORM\Column(type: 'integer')]
     #[Assert\NotBlank(message: "Le stock est obligatoire")]
     #[Assert\PositiveOrZero(message: "Le stock ne peut pas être négatif")]
-    private ?int $stock = null;
+    private ?int $stock = 0;
+
+    // ----- Getters et Setters -----
 
     public function getId(): ?int
     {
@@ -50,7 +53,6 @@ class Product
     public function setName(string $name): static
     {
         $this->name = $name;
-
         return $this;
     }
 
@@ -62,7 +64,6 @@ class Product
     public function setDescription(string $description): static
     {
         $this->description = $description;
-
         return $this;
     }
 
@@ -74,7 +75,6 @@ class Product
     public function setImage(?string $image): static
     {
         $this->image = $image;
-
         return $this;
     }
 
@@ -86,7 +86,6 @@ class Product
     public function setPrice(float $price): static
     {
         $this->price = $price;
-
         return $this;
     }
 
@@ -98,7 +97,6 @@ class Product
     public function setStock(int $stock): static
     {
         $this->stock = $stock;
-
         return $this;
     }
 }

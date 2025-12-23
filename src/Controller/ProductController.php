@@ -16,7 +16,7 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 
 class ProductController extends AbstractController
 {
-    #[Route('/products', name: 'app_products')]
+    #[Route('/product', name: 'app_products')]
     public function index(ProductRepository $repo): Response
     {
         $products = $repo->findAll();

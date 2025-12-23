@@ -20,40 +20,55 @@
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-6 wow fadeInUp" data-wow-delay="0.2s">
-            <div class="bg-dark p-5" style="border-radius: 10px;">
-                <h2 class="text-white text-center mb-4">Se Connecter</h2>
-                
-                {% if error %}
-                    <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-                {% endif %}
+            <div class="bg-dark p-5 rounded">
+                <h2 class="text-white text-center mb-4">🔐 Se Connecter</h2>
 
-                {% if app.user %}
-                    <div class="mb-3">
-                        <script>
-                            window.location.href = "{{ path('home_redirect') }}";
-                        </script>
+                {% if error %}
+                    <div class="alert alert-danger">
+                        {{ error.messageKey|trans(error.messageData, 'security') }}
                     </div>
                 {% endif %}
 
-                <form method="post">
+                <form method="post" action="{{ path('app_login') }}">
                     <div class="mb-4">
                         <label for="inputEmail" class="form-label text-white">Email</label>
-                        <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control py-3" autocomplete="email" required autofocus placeholder="Votre email">
+                        <input
+                            type="email"
+                            value="{{ last_username }}"
+                            name="email"
+                            id="inputEmail"
+                            class="form-control py-3"
+                            autocomplete="email"
+                            required
+                            autofocus
+                            placeholder="Votre email">
                     </div>
+
                     <div class="mb-4">
                         <label for="inputPassword" class="form-label text-white">Mot de passe</label>
-                        <input type="password" name="password" id="inputPassword" class="form-control py-3" autocomplete="current-password" required placeholder="Votre mot de passe">
+                        <input
+                            type="password"
+                            name="password"
+                            id="inputPassword"
+                            class="form-control py-3"
+                            autocomplete="current-password"
+                            required
+                            placeholder="Votre mot de passe">
                     </div>
 
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
                     <div class="d-grid mb-4">
                         <button class="btn btn-primary py-3" type="submit">
-                            <span>Se Connecter</span>
+                            Se Connecter
                         </button>
                     </div>
                 </form>
-                <p class="text-center text-white mb-0">Pas encore de compte? <a href="{{ path('app_register') }}" class="text-primary">S'inscrire</a></p>
+
+                <p class="text-center text-white mb-0">
+                    Pas encore de compte ?
+                    <a href="{{ path('app_register') }}" class="text-primary">S'inscrire</a>
+                </p>
             </div>
         </div>
     </div>

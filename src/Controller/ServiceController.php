@@ -16,7 +16,7 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 
 class ServiceController extends AbstractController
 {
-    #[Route('/services', name: 'app_services')]
+    #[Route('/service', name: 'app_services')]
     public function index(ServiceRepository $repo): Response
     {
         $services = $repo->findAll();
@@ -26,7 +26,7 @@ class ServiceController extends AbstractController
         ]);
     }
 
-    #[Route('/service/new', name: 'app_service_new')]
+    #[Route('/admin/service/new', name: 'app_service_new')]
     #[IsGranted('ROLE_ADMIN', message: 'Accès réservé aux administrateurs')]
     public function new(Request $request, EntityManagerInterface $em, SluggerInterface $slugger): Response
     {
@@ -43,21 +43,33 @@ class ServiceController extends AbstractController
                 $safeFilename = $slugger->slug($originalFilename);
                 $newFilename = $safeFilename.'-'.uniqid().'.'.$imageFile->guessExtension();
 
+                // Créer le répertoire s'il n'existe pas
                 $targetDir = $this->getParameter('kernel.project_dir').'/public/uploads/services';
-                if (!is_dir($targetDir)) {
-                    mkdir($targetDir, 0775, true);
+                if (!file_exists($targetDir)) {
+                    mkdir($targetDir, 0777, true);
                 }
 
-                $imageFile->move($targetDir, $newFilename);
-
-                $service->setImage('/uploads/services/'.$newFilename);
+                // Déplacer le fichier
+                try {
+                    $imageFile->move($targetDir, $newFilename);
+                    $service->setImage('/uploads/services/'.$newFilename);
+                } catch (\Exception $e) {
+                    $this->addFlash('warning', 'Erreur lors du téléchargement de l\'image: '.$e->getMessage());
+                }
             }
 
-            $em->persist($service);
-            $em->flush();
-
-            $this->addFlash('success', 'Service créé avec succès');
-            return $this->redirectToRoute('app_services');
+            try {
+                $em->persist($service);
+                $em->flush();
+                
+                $this->addFlash('success', '✅ Service ajouté avec succès !');
+                return $this->redirectToRoute('app_services');
+                
+            } catch (\Exception $e) {
+                $this->addFlash('error', 'Erreur lors de l\'enregistrement: '.$e->getMessage());
+            }
+        } elseif ($form->isSubmitted() && !$form->isValid()) {
+            $this->addFlash('error', 'Veuillez corriger les erreurs dans le formulaire.');
         }
 
         return $this->render('service/new.html.twig', [
@@ -66,29 +78,17 @@ class ServiceController extends AbstractController
     }
 
     #[Route('/service/{id}', name: 'app_service_show', requirements: ['id' => '\d+'])]
-    public function show(int $id, ServiceRepository $repo): Response
+    public function show(Service $service): Response
     {
-        $service = $repo->find($id);
-
-        if (!$service) {
-            throw $this->createNotFoundException('Service non trouvé');
-        }
-
         return $this->render('service/show.html.twig', [
             'service' => $service,
         ]);
     }
 
-    #[Route('/service/{id}/edit', name: 'app_service_edit', requirements: ['id' => '\d+'])]
-    #[IsGranted('ROLE_ADMIN', message: 'Accès réservé aux administrateurs')]
-    public function edit(int $id, Request $request, ServiceRepository $repo, EntityManagerInterface $em, SluggerInterface $slugger): Response
+    #[Route('/admin/service/{id}/edit', name: 'app_service_edit', requirements: ['id' => '\d+'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function edit(Request $request, Service $service, EntityManagerInterface $em, SluggerInterface $slugger): Response
     {
-        $service = $repo->find($id);
-
-        if (!$service) {
-            throw $this->createNotFoundException('Service non trouvé');
-        }
-
         $form = $this->createForm(ServiceType::class, $service);
         $form->handleRequest($request);
 
@@ -97,32 +97,39 @@ class ServiceController extends AbstractController
             $imageFile = $form->get('imageFile')->getData();
 
             if ($imageFile) {
-                // Delete old image if exists
-                $oldImage = $service->getImage();
-                if ($oldImage) {
-                    $oldImagePath = $this->getParameter('kernel.project_dir').'/public'.$oldImage;
-                    if (file_exists($oldImagePath)) {
-                        unlink($oldImagePath);
-                    }
-                }
-
                 $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
                 $safeFilename = $slugger->slug($originalFilename);
                 $newFilename = $safeFilename.'-'.uniqid().'.'.$imageFile->guessExtension();
 
                 $targetDir = $this->getParameter('kernel.project_dir').'/public/uploads/services';
-                if (!is_dir($targetDir)) {
-                    mkdir($targetDir, 0775, true);
+                if (!file_exists($targetDir)) {
+                    mkdir($targetDir, 0777, true);
                 }
 
-                $imageFile->move($targetDir, $newFilename);
-                $service->setImage('/uploads/services/'.$newFilename);
+                try {
+                    $imageFile->move($targetDir, $newFilename);
+                    
+                    // Supprimer l'ancienne image si elle existe
+                    if ($service->getImage()) {
+                        $oldImage = $this->getParameter('kernel.project_dir').'/public'.$service->getImage();
+                        if (file_exists($oldImage)) {
+                            unlink($oldImage);
+                        }
+                    }
+                    
+                    $service->setImage('/uploads/services/'.$newFilename);
+                } catch (\Exception $e) {
+                    $this->addFlash('warning', 'Erreur lors du téléchargement de l\'image: '.$e->getMessage());
+                }
             }
 
-            $em->flush();
-
-            $this->addFlash('success', 'Service modifié avec succès');
-            return $this->redirectToRoute('app_service_show', ['id' => $service->getId()]);
+            try {
+                $em->flush();
+                $this->addFlash('success', '✅ Service modifié avec succès !');
+                return $this->redirectToRoute('app_services');
+            } catch (\Exception $e) {
+                $this->addFlash('error', 'Erreur lors de la modification: '.$e->getMessage());
+            }
         }
 
         return $this->render('service/edit.html.twig', [
@@ -131,30 +138,29 @@ class ServiceController extends AbstractController
         ]);
     }
 
-    #[Route('/service/{id}/delete', name: 'app_service_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
-    #[IsGranted('ROLE_ADMIN', message: 'Accès réservé aux administrateurs')]
-    public function delete(int $id, Request $request, ServiceRepository $repo, EntityManagerInterface $em): Response
+    #[Route('/admin/service/{id}/delete', name: 'app_service_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function delete(Request $request, Service $service, EntityManagerInterface $em): Response
     {
-        $service = $repo->find($id);
-
-        if (!$service) {
-            throw $this->createNotFoundException('Service non trouvé');
-        }
-
         if ($this->isCsrfTokenValid('delete'.$service->getId(), $request->request->get('_token'))) {
-            // Delete image file if exists
-            $image = $service->getImage();
-            if ($image) {
-                $imagePath = $this->getParameter('kernel.project_dir').'/public'.$image;
-                if (file_exists($imagePath)) {
-                    unlink($imagePath);
+            try {
+                // Supprimer l'image associée si elle existe
+                if ($service->getImage()) {
+                    $imagePath = $this->getParameter('kernel.project_dir').'/public'.$service->getImage();
+                    if (file_exists($imagePath)) {
+                        unlink($imagePath);
+                    }
                 }
+
+                $em->remove($service);
+                $em->flush();
+                
+                $this->addFlash('success', '✅ Service supprimé avec succès !');
+            } catch (\Exception $e) {
+                $this->addFlash('error', 'Erreur lors de la suppression: '.$e->getMessage());
             }
-
-            $em->remove($service);
-            $em->flush();
-
-            $this->addFlash('success', 'Service supprimé avec succès');
+        } else {
+            $this->addFlash('error', 'Token CSRF invalide.');
         }
 
         return $this->redirectToRoute('app_services');

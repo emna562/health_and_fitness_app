@@ -1,54 +1,75 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Modifier {{ service.name }} - Health & Fitness{% endblock %}
+{% block title %}Modifier le service - Fitness{% endblock %}
 
 {% block body %}
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header bg-warning text-dark">
-                    <h3 class="mb-0">✏️ Modifier le service</h3>
-                </div>
-                <div class="card-body">
-                    {% if service.image %}
-                        <div class="text-center mb-4">
-                            <img src="{{ service.image }}" alt="{{ service.name }}" class="img-thumbnail" style="max-height: 200px;">
-                            <p class="text-muted mt-2">Image actuelle</p>
+<div class="container-fluid py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-header bg-warning text-dark">
+                        <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Modifier le service</h4>
+                    </div>
+                    <div class="card-body">
+                        {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                        
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                {{ form_label(form.name, 'Nom du service', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.name, {'attr': {'class': 'form-control' ~ (form.name.vars.errors|length ? ' is-invalid' : '')}}) }}
+                                <div class="invalid-feedback">
+                                    {{ form_errors(form.name) }}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-12 mb-3">
+                                {{ form_label(form.description, 'Description', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.description, {'attr': {'class': 'form-control' ~ (form.description.vars.errors|length ? ' is-invalid' : '')}}) }}
+                                <div class="invalid-feedback">
+                                    {{ form_errors(form.description) }}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.price, 'Prix (DT)', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                <div class="input-group">
+                                    {{ form_widget(form.price, {'attr': {'class': 'form-control' ~ (form.price.vars.errors|length ? ' is-invalid' : '')}}) }}
+                                    <span class="input-group-text">TND</span>
+                                </div>
+                                <div class="invalid-feedback">
+                                    {{ form_errors(form.price) }}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.imageFile, 'Changer l\'image', {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                                {{ form_widget(form.imageFile, {'attr': {'class': 'form-control' ~ (form.imageFile.vars.errors|length ? ' is-invalid' : '')}}) }}
+                                <div class="invalid-feedback">
+                                    {{ form_errors(form.imageFile) }}
+                                </div>
+                                {% if service.image %}
+                                <div class="mt-2">
+                                    <p class="mb-1">Image actuelle:</p>
+                                    <img src="{{ asset(service.image) }}" alt="{{ service.name }}" class="img-thumbnail" style="max-height: 100px;">
+                                </div>
+                                {% endif %}
+                            </div>
                         </div>
-                    {% endif %}
-
-                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
-                        <div class="mb-3">
-                            {{ form_label(form.name, 'Nom du service', {'label_attr': {'class': 'form-label'}}) }}
-                            {{ form_widget(form.name, {'attr': {'class': 'form-control'}}) }}
-                            {{ form_errors(form.name) }}
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ path('app_services') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Annuler
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save me-2"></i>Mettre à jour
+                            </button>
                         </div>
-
-                        <div class="mb-3">
-                            {{ form_label(form.description, 'Description', {'label_attr': {'class': 'form-label'}}) }}
-                            {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': '4'}}) }}
-                            {{ form_errors(form.description) }}
-                        </div>
-
-                        <div class="mb-3">
-                            {{ form_label(form.price, 'Prix (DT)', {'label_attr': {'class': 'form-label'}}) }}
-                            {{ form_widget(form.price, {'attr': {'class': 'form-control'}}) }}
-                            {{ form_errors(form.price) }}
-                        </div>
-
-                        <div class="mb-3">
-                            {{ form_label(form.imageFile, 'Nouvelle image (optionnel)', {'label_attr': {'class': 'form-label'}}) }}
-                            {{ form_widget(form.imageFile, {'attr': {'class': 'form-control'}}) }}
-                            {{ form_errors(form.imageFile) }}
-                            <small class="text-muted">Laissez vide pour conserver l'image actuelle</small>
-                        </div>
-
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-warning">💾 Enregistrer les modifications</button>
-                            <a href="{{ path('app_service_show', {'id': service.id}) }}" class="btn btn-secondary">Annuler</a>
-                        </div>
-                    {{ form_end(form) }}
+                        
+                        {{ form_end(form) }}
+                    </div>
                 </div>
             </div>
         </div>

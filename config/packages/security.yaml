@@ -1,6 +1,7 @@
 security:
     password_hashers:
-        App\Entity\User: 'auto'
+        App\Entity\User:
+            algorithm: auto
 
     providers:
         app_user_provider:
@@ -18,19 +19,27 @@ security:
             provider: app_user_provider
             custom_authenticator: App\Security\LoginFormAuthenticator
             logout:
-                path: /logout             # Route for logging out (URL path)
-                target: /login           # Redirect after logout (URL path)
+                path: app_logout
+                target: app_login
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 604800 # 7 jours
+                path: /
 
     access_control:
-        # Admin pages only accessible by ROLE_ADMIN
-        - { path: ^/admin, roles: ROLE_ADMIN }
-        # Product management (create, edit, delete) only for admins
-        - { path: ^/product/new, roles: ROLE_ADMIN }
-        - { path: ^/product/\d+/edit, roles: ROLE_ADMIN }
-        - { path: ^/product/\d+/delete, roles: ROLE_ADMIN }
-        # Service management (create, edit, delete) only for admins
+        # Admin pages
         - { path: ^/service/new, roles: ROLE_ADMIN }
         - { path: ^/service/\d+/edit, roles: ROLE_ADMIN }
         - { path: ^/service/\d+/delete, roles: ROLE_ADMIN }
-        # User pages accessible by ROLE_USER
+
+        - { path: ^/product/new, roles: ROLE_ADMIN }
+        - { path: ^/product/\d+/edit, roles: ROLE_ADMIN }
+        - { path: ^/product/\d+/delete, roles: ROLE_ADMIN }
+
+        # User pages
         - { path: ^/user, roles: ROLE_USER }
+
+        # Public pages (home, login, register, etc.)
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/register, roles: PUBLIC_ACCESS }
+        - { path: ^/, roles: PUBLIC_ACCESS }

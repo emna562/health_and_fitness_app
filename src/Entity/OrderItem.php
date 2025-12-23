@@ -6,26 +6,29 @@ use App\Repository\OrderItemRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: OrderItemRepository::class)]
+#[ORM\Table(name: 'order_items')] // Évite les problèmes avec les mots réservés
 class OrderItem
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(inversedBy: 'items')]
+    #[ORM\ManyToOne(targetEntity: Order::class, inversedBy: 'items')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Order $orderRef = null;
 
-    #[ORM\ManyToOne]
+    #[ORM\ManyToOne(targetEntity: Product::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?Product $product = null;
 
-    #[ORM\Column]
-    private ?int $quantity = null;
+    #[ORM\Column(type: 'integer')]
+    private ?int $quantity = 1;
 
-    #[ORM\Column]
-    private ?float $price = null;
+    #[ORM\Column(type: 'float')]
+    private ?float $price = 0.0;
+
+    // ----- Getters et Setters -----
 
     public function getId(): ?int
     {
@@ -40,7 +43,6 @@ class OrderItem
     public function setOrderRef(?Order $orderRef): static
     {
         $this->orderRef = $orderRef;
-
         return $this;
     }
 
@@ -52,7 +54,6 @@ class OrderItem
     public function setProduct(?Product $product): static
     {
         $this->product = $product;
-
         return $this;
     }
 
@@ -64,7 +65,6 @@ class OrderItem
     public function setQuantity(int $quantity): static
     {
         $this->quantity = $quantity;
-
         return $this;
     }
 
@@ -76,7 +76,6 @@ class OrderItem
     public function setPrice(float $price): static
     {
         $this->price = $price;
-
         return $this;
     }
 }

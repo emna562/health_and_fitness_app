@@ -27,7 +27,9 @@
         
         {% if is_granted('ROLE_ADMIN') %}
         <div class="text-end mb-4">
-            <a href="{{ path('app_product_new') }}" class="btn btn-primary py-2 px-4"><span><i class="fas fa-plus me-2"></i>Ajouter un produit</span></a>
+            <a href="{{ path('app_product_new') }}" class="btn btn-primary py-2 px-4">
+                <i class="fas fa-plus me-2"></i> Ajouter un produit
+            </a>
         </div>
         {% endif %}
 
@@ -36,37 +38,43 @@
                 <div class="col-12 text-center py-5">
                     <p class="lead">Aucun produit pour le moment.</p>
                     {% if is_granted('ROLE_ADMIN') %}
-                        <a href="{{ path('app_product_new') }}" class="btn btn-primary py-3 px-5"><span>Ajouter un produit</span></a>
+                        <a href="{{ path('app_product_new') }}" class="btn btn-primary py-3 px-5">Ajouter un produit</a>
                     {% endif %}
                 </div>
             {% else %}
                 {% for product in products %}
-                <div class="col-md-6 col-lg-3 wow fadeInUp" data-wow-delay="0.2s">
-                    <div class="team-item">
-                        <div class="team-img">
-                            {% if product.image %}
-                                <img src="{{ product.image }}" class="img-fluid w-100" alt="{{ product.name }}" style="height: 250px; object-fit: cover;">
-                            {% else %}
-                                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
-                                    <span class="text-muted"><i class="fas fa-image fa-3x"></i></span>
-                                </div>
-                            {% endif %}
-                            <div class="team-icon">
-                                <a href="{{ path('app_product_show', {'id': product.id}) }}" class="btn btn-primary btn-sm-square"><i class="fas fa-eye"></i></a>
-                                {% if not is_granted('ROLE_ADMIN') %}
-                                <a href="{{ path('cart_add', {'id': product.id}) }}" class="btn btn-primary btn-sm-square"><i class="fas fa-shopping-cart"></i></a>
+                    <div class="col-md-6 col-lg-3 wow fadeInUp" data-wow-delay="0.2s">
+                        <div class="team-item">
+                            <div class="team-img">
+                                {% if product.image %}
+                                    <img src="{{ product.image }}" class="img-fluid w-100" alt="{{ product.name }}" style="height: 250px; object-fit: cover;">
                                 {% else %}
-                                    <a href="{{ path('app_product_edit', {'id': product.id}) }}" class="btn btn-primary btn-sm-square"><i class="fas fa-edit"></i></a>
+                                    <div class="bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                                        <span class="text-muted"><i class="fas fa-image fa-3x"></i></span>
+                                    </div>
                                 {% endif %}
+                                <div class="team-icon">
+                                    <a href="{{ path('app_product_show', {'id': product.id}) }}" class="btn btn-primary btn-sm-square">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    {% if is_granted('ROLE_ADMIN') %}
+                                        <a href="{{ path('app_product_edit', {'id': product.id}) }}" class="btn btn-warning btn-sm-square">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ path('cart_add', {'id': product.id}) }}" class="btn btn-success btn-sm-square">
+                                            <i class="fas fa-shopping-cart"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="team-content">
+                                <h4>{{ product.name }}</h4>
+                                <p class="mb-0 text-primary">{{ product.price|number_format(2, ',', ' ') }} DT</p>
+                                <small class="text-muted">Stock: {{ product.stock }}</small>
                             </div>
                         </div>
-                        <div class="team-content">
-                            <h4>{{ product.name }}</h4>
-                            <p class="mb-0 text-primary">{{ product.price|number_format(2, ',', ' ') }} DT</p>
-                            <small class="text-muted">Stock: {{ product.stock }}</small>
-                        </div>
                     </div>
-                </div>
                 {% endfor %}
             {% endif %}
         </div>
